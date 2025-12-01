@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import QRCode from "qrcode.react";
 import { useSpaceInvaders } from "@/lib/stores/useSpaceInvaders";
 import { payWithWebLN, payWithNWC, generateInvoiceForManualPayment, getPaymentAmount } from "@/lib/lightning";
 import { Zap, Wallet, QrCode, Loader2, Copy, Check, ExternalLink } from "lucide-react";
@@ -256,19 +255,10 @@ export function PaymentScreen() {
             
             {invoice && (
               <>
-                <div className="bg-gray-800 border border-gray-600 rounded-lg p-4 flex flex-col items-center">
-                  <p className="text-gray-400 text-xs mb-3">Scan with any Lightning wallet:</p>
-                  <QRCode 
-                    value={`lightning:${invoice}`}
-                    size={200}
-                    level="H"
-                    includeMargin={true}
-                    fgColor="#ffffff"
-                    bgColor="#1f2937"
-                  />
-                  <p className="text-gray-400 text-xs mt-3">Or copy the invoice:</p>
-                  <div className="break-all text-purple-400 font-mono text-xs text-center mt-1">
-                    {invoice.substring(0, 50)}...
+                <div className="bg-gray-800 border border-gray-600 rounded-lg p-4">
+                  <p className="text-gray-400 text-xs mb-2">Pay this invoice with any Lightning wallet:</p>
+                  <div className="break-all text-purple-400 font-mono text-xs">
+                    {invoice}
                   </div>
                 </div>
                 
