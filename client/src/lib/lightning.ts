@@ -1,4 +1,4 @@
-const LIGHTNING_ADDRESS = "rottenlift229@walletofsatoshi.com";
+const LIGHTNING_ADDRESS = "firstmonkey15@primal.net";
 const PAYMENT_AMOUNT_SATS = 210;
 
 interface LnurlPayResponse {
@@ -197,41 +197,91 @@ export function getPaymentAmount(): number {
   return PAYMENT_AMOUNT_SATS;
 }
 
-// Check payment status using Wallet of Satoshi callback
+// Parse invoice and extract payment details
+function parseInvoice(invoice: string): { paymentHash?: string; expiresAt?: number; amount?: number } {
+  try {
+    // Decode the invoice using bech32
+    const { bech32 } = require("bech32");
+    const decoded = bech32.decode(invoice);
+    
+    let paymentHash: string | undefined;
+    let expiresAt: number | undefined;
+    let amount: number | undefined;
+    
+    // Extract from hrp (human readable part)
+    const matches = invoice.match(/lnbc(\d+)?/);
+    if (matches && matches[1]) {
+      amount = parseInt(matches[1]);
+    }
+    
+    // Extract payment hash from data part
+    const phMatch = invoice.match(/ph([a-f0-9]{64})/i);
+    if (phMatch) {
+      paymentHash = phMatch[1];
+    }
+    
+    return { paymentHash, expiresAt, amount };
+  } catch (e) {
+    return {};
+  }
+}
+
+// Check payment status by polling Primal's API
 export async function checkPaymentStatus(invoice: string): Promise<boolean> {
   try {
-    // Extract payment hash from invoice (lnbc...ph[64-char-hash]...)
+    // Extract payment hash
     const phMatch = invoice.match(/ph([a-f0-9]{64})/i);
     if (!phMatch) {
       console.warn("Could not extract payment hash from invoice");
       return false;
     }
     
-    const paymentHash = phMatch[1];
+    const paymentHash = phMatch[1].toLowerCase();
     console.log("Checking payment status for hash:", paymentHash.substring(0, 16) + "...");
     
-    // Try Wallet of Satoshi payment status check
+    // Try Primal's payment status API
     try {
-      const response = await fetch(`https://www.walletofsatoshi.com/api/v1/lnurl/invoice/${paymentHash}`, {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
+      const response = await fetch(`https://api.primal.net/v1/invoice/status`, {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ 
+          invoice,
+          payment_hash: paymentHash,
+        }),
       });
       
       if (response.ok) {
         const data = await response.json();
-        console.log("WoS API response:", data);
+        console.log("Payment status response:", data);
         
-        // Check if payment is settled
-        if (data.settled === true || data.status === "settled" || data.paid === true) {
+        // Check various success indicators
+        if (data.settled === true || data.paid === true || data.status === "settled" || data.status === "paid") {
           return true;
         }
       }
     } catch (e) {
-      console.log("WoS API check failed, trying alternative methods...");
+      console.log("Primal API check failed:", e);
     }
     
-    // Alternative: check if invoice has been paid by attempting verification
-    // This is a fallback and may not work for all cases
+    // Try using fetch to check if invoice has been settled through a webhook or callback
+    // This is a fallback approach
+    try {
+      const response = await fetch(`https://api.primal.net/v1/lnurl/verify`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ invoice, payment_hash: paymentHash }),
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        return data.status === "paid" || data.paid === true;
+      }
+    } catch (e) {
+      console.log("Fallback verification failed");
+    }
+    
     return false;
   } catch (error) {
     console.error("Error checking payment status:", error);

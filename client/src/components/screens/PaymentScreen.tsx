@@ -65,7 +65,8 @@ export function PaymentScreen() {
     try {
       const inv = await generateInvoiceForManualPayment();
       setInvoice(inv);
-      setCheckingPayment(true);
+      // Start automatic payment verification immediately
+      setTimeout(() => setCheckingPayment(true), 500);
     } catch (err: any) {
       setError(err.message || "Failed to generate invoice");
     } finally {
