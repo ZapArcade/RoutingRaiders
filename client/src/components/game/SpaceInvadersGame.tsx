@@ -288,13 +288,11 @@ export function SpaceInvadersGame() {
         return;
       }
       
-      const speedMultiplier = Math.max(1, (55 - livingAliens.length) / 10) * state.alienSpeed;
-      
       let needsToDropAndReverse = false;
       const movedAliens = newAliens.map((alien) => {
         if (!alien.alive) return alien;
         
-        const newX = alien.x + state.alienDirection * speedMultiplier;
+        const newX = alien.x + state.alienDirection * state.alienSpeed;
         
         if (newX <= ALIEN_WIDTH / 2 || newX >= GAME_WIDTH - ALIEN_WIDTH / 2) {
           needsToDropAndReverse = true;
@@ -306,7 +304,7 @@ export function SpaceInvadersGame() {
       if (needsToDropAndReverse) {
         const droppedAliens = movedAliens.map((alien) => ({
           ...alien,
-          x: alien.x - state.alienDirection * speedMultiplier,
+          x: alien.x - state.alienDirection * state.alienSpeed,
           y: alien.alive ? alien.y + 20 : alien.y,
         }));
         state.setAliens(droppedAliens);
@@ -369,8 +367,8 @@ export function SpaceInvadersGame() {
       ctx.fillStyle = "#00FF00";
       ctx.beginPath();
       ctx.moveTo(currentPlayer.x, GAME_HEIGHT - 70 - PLAYER_HEIGHT / 2);
-      ctx.lineTo(currentPlayer.x - PLAYER_WIDTH / 2, GAME_HEIGHT - 70 + PLAYER_HEIGHT / 2);
-      ctx.lineTo(currentPlayer.x + PLAYER_WIDTH / 2, GAME_HEIGHT - 70 + PLAYER_HEIGHT / 2);
+      ctx.lineTo(currentPlayer.x - PLAYER_WIDTH / 2 + 3, GAME_HEIGHT - 70 + PLAYER_HEIGHT / 2);
+      ctx.lineTo(currentPlayer.x + PLAYER_WIDTH / 2 - 3, GAME_HEIGHT - 70 + PLAYER_HEIGHT / 2);
       ctx.closePath();
       ctx.fill();
       
