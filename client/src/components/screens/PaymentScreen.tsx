@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSpaceInvaders } from "@/lib/stores/useSpaceInvaders";
-import { payWithWebLN, payWithNWC, generateInvoiceForManualPayment, getPaymentAmount } from "@/lib/lightning";
+import { payWithWebLN, payWithNWC, generateInvoiceForManualPayment, getPaymentAmount, checkPaymentReceived } from "@/lib/lightning";
 import { Zap, Wallet, QrCode, Loader2, Copy, Check, ExternalLink } from "lucide-react";
 
 type PaymentMode = "select" | "webln" | "nwc" | "invoice";
@@ -89,12 +89,47 @@ export function PaymentScreen() {
   useEffect(() => {
     if (!checkingPayment || !invoice) return;
     
-    const checkInterval = setInterval(() => {
-      console.log("Checking payment status...");
-    }, 5000);
+    let mounted = true;
+    let checkCount = 0;
+    const maxChecks = 300; // 5 minutes at 1 second intervals
     
-    return () => clearInterval(checkInterval);
-  }, [checkingPayment, invoice]);
+    const checkPayment = async () => {
+      try {
+        checkCount++;
+        console.log(`Checking payment status (${checkCount}/${maxChecks})...`);
+        
+        const isReceived = await checkPaymentReceived(invoice);
+        
+        if (mounted && isReceived) {
+          setHasPaid(true);
+          setPhase("welcome");
+          return;
+        }
+        
+        // Timeout after 5 minutes
+        if (checkCount >= maxChecks) {
+          if (mounted) {
+            setCheckingPayment(false);
+          }
+          return;
+        }
+        
+        // Check again in 1 second
+        setTimeout(checkPayment, 1000);
+      } catch (err) {
+        console.error("Error checking payment:", err);
+        if (checkCount < maxChecks && mounted) {
+          setTimeout(checkPayment, 1000);
+        }
+      }
+    };
+    
+    checkPayment();
+    
+    return () => {
+      mounted = false;
+    };
+  }, [checkingPayment, invoice, setHasPaid, setPhase]);
 
   return (
     <div className="min-h-screen bg-black flex items-center justify-center p-4">
@@ -286,18 +321,20 @@ export function PaymentScreen() {
                 </div>
                 
                 {checkingPayment && (
-                  <div className="text-center text-gray-400 text-sm">
+                  <div className="text-center text-green-400 text-sm bg-green-900/20 border border-green-500 rounded-lg p-3">
                     <Loader2 className="animate-spin inline mr-2" size={16} />
-                    Waiting for payment...
+                    Waiting for payment confirmation...
                   </div>
                 )}
                 
-                <button
-                  onClick={handleSkipPayment}
-                  className="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-2 px-4 rounded-lg transition-colors"
-                >
-                  I've Paid - Continue
-                </button>
+                {!checkingPayment && (
+                  <button
+                    onClick={handleSkipPayment}
+                    className="w-full bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition-colors text-sm"
+                  >
+                    Payment timed out - Skip (Demo)
+                  </button>
+                )}
               </>
             )}
             
