@@ -78,11 +78,11 @@ export function GameOverScreen() {
   };
 
   const handleShare = () => {
-    const text = `I just scored ${score.toLocaleString()} points on Level ${level} in Bitcoin Space Invaders! ⚡🎮\n\nCan you beat my score?\n\n#BitcoinSpaceInvaders #Nostr #Gaming`;
+    const text = `I just scored ${score.toLocaleString()} points on Level ${level} in Routing Raiders! ⚡🎮\n\nCan you beat my score?\n\n#RoutingRaiders #Nostr #Gaming`;
     
     if (navigator.share) {
       navigator.share({
-        title: "Bitcoin Space Invaders Score",
+        title: "Routing Raiders Score",
         text,
       }).catch(console.error);
     } else {
