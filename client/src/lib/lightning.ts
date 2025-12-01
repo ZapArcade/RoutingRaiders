@@ -118,6 +118,8 @@ export function parseNWCUrl(nwcUrl: string): NWCConnection {
 
 export async function payWithNWC(nwcUrl: string): Promise<boolean> {
   try {
+    const { getSecretKey, finalizeEvent, parseEvent } = await import("nostr-tools");
+    
     const connection = parseNWCUrl(nwcUrl);
     
     const lnurlInfo = await getLnurlPayInfo();
@@ -125,23 +127,56 @@ export async function payWithNWC(nwcUrl: string): Promise<boolean> {
     
     const invoiceResponse = await getInvoice(lnurlInfo.callback, amountMsats, "Routing Raiders - Game Entry");
     
+    // Decode secret to get keypair
+    const secretKey = getSecretKey(connection.secret);
+    
     // Create NWC request event
-    const nwcRequest = {
-      method: "pay_invoice",
-      params: {
-        invoice: invoiceResponse.pr,
-      },
+    const requestEvent = {
+      kind: 23194,
+      created_at: Math.floor(Date.now() / 1000),
+      content: JSON.stringify({
+        method: "pay_invoice",
+        params: {
+          invoice: invoiceResponse.pr,
+        },
+      }),
+      tags: [["p", connection.pubkey]],
     };
     
-    // For now, we'll simulate NWC payment by showing the invoice
-    // In a full implementation, this would communicate with the NWC relay
-    console.log("NWC payment requested for invoice:", invoiceResponse.pr.substring(0, 50) + "...");
-    console.log("NWC relay:", connection.relay);
-    console.log("NWC request:", nwcRequest);
+    // Sign and finalize the event
+    const finalizedEvent = finalizeEvent(requestEvent as any, secretKey);
     
-    // Since NWC requires relay communication which is complex in the browser,
-    // we'll accept the NWC connection as valid and let the user confirm payment
-    return true;
+    console.log("NWC payment sent to relay:", connection.relay);
+    console.log("NWC event:", finalizedEvent);
+    
+    // Send event to relay
+    const relay = new WebSocket(connection.relay);
+    
+    return new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        relay.close();
+        reject(new Error("NWC relay timeout"));
+      }, 10000);
+      
+      relay.onopen = () => {
+        relay.send(JSON.stringify(["EVENT", finalizedEvent]));
+      };
+      
+      relay.onmessage = (event) => {
+        const message = JSON.parse(event.data);
+        if (message[0] === "OK") {
+          clearTimeout(timeout);
+          relay.close();
+          resolve(true);
+        }
+      };
+      
+      relay.onerror = (error) => {
+        clearTimeout(timeout);
+        relay.close();
+        reject(error);
+      };
+    });
   } catch (error) {
     console.error("NWC payment error:", error);
     throw error;
