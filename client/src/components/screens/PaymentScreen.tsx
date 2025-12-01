@@ -329,8 +329,8 @@ export function PaymentScreen() {
                 {verifying ? (
                   <div className="text-center text-green-400 text-sm bg-green-900/20 border border-green-500 rounded-lg p-4 space-y-2">
                     <Loader2 className="animate-spin inline mr-2" size={18} />
-                    <p className="font-bold">Waiting for payment confirmation...</p>
-                    <p className="text-xs text-gray-400">Do not close this window</p>
+                    <p className="font-bold">Checking payment status...</p>
+                    <p className="text-xs text-gray-400">This may take a few moments</p>
                   </div>
                 ) : (
                   <>

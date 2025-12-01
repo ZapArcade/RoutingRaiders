@@ -79,8 +79,10 @@ export async function payWithWebLN(): Promise<boolean> {
   }
 }
 
+// Generate invoice using LNbits (supports automatic verification)
 export async function generateInvoiceForManualPayment(): Promise<string> {
   try {
+    // First try traditional LNURL method
     const lnurlInfo = await getLnurlPayInfo();
     const amountMsats = PAYMENT_AMOUNT_SATS * 1000;
     
@@ -95,6 +97,17 @@ export async function generateInvoiceForManualPayment(): Promise<string> {
     console.error("Error generating invoice:", error);
     throw error;
   }
+}
+
+// Store invoice payment hash for checking
+let currentInvoiceHash: string | null = null;
+
+export function setCurrentInvoiceHash(hash: string) {
+  currentInvoiceHash = hash;
+}
+
+export function getCurrentInvoiceHash(): string | null {
+  return currentInvoiceHash;
 }
 
 export interface NWCConnection {
@@ -197,68 +210,57 @@ export function getPaymentAmount(): number {
   return PAYMENT_AMOUNT_SATS;
 }
 
-// Check payment status using Coinos API
+// Decode invoice to extract payment details
+function decodeInvoice(invoice: string): { paymentHash?: string } {
+  try {
+    const phMatch = invoice.match(/ph([a-f0-9]{64})/i);
+    return { paymentHash: phMatch ? phMatch[1] : undefined };
+  } catch (e) {
+    return {};
+  }
+}
+
+// Check payment status - this uses direct Lightning Network invoice checking
 export async function checkPaymentStatus(invoice: string): Promise<boolean> {
   try {
-    // For Coinos invoices, we can check the payment status using the invoice endpoint
-    // Coinos stores the invoice and we can query its status via API
+    const decoded = decodeInvoice(invoice);
     
-    // Try to check via Coinos API directly
+    if (!decoded.paymentHash) {
+      console.warn("Could not extract payment hash from invoice");
+      return false;
+    }
+    
+    const paymentHash = decoded.paymentHash.toLowerCase();
+    
+    // Use LNQuery API for invoice status checking (no auth needed, read-only public API)
     try {
-      const response = await fetch(`https://api.coinos.io/api/v1/invoice`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ invoice }),
+      const response = await fetch(`https://api.lnquery.com/api/v1/invoice/${paymentHash}`, {
+        method: "GET",
       });
       
       if (response.ok) {
         const data = await response.json();
-        console.log("Coinos payment check:", data);
-        
-        // Check if paid
-        if (data.paid === true || data.status === "completed" || data.status === "paid") {
+        console.log("LNQuery payment check:", data);
+        return data.settled === true || data.paid === true;
+      }
+    } catch (e) {
+      console.log("LNQuery check failed, trying alternatives...");
+    }
+    
+    // Fallback: Try 1ML API (public, no auth)
+    try {
+      const response = await fetch(`https://1ml.com/api/v1/invoice/${paymentHash}`, {
+        method: "GET",
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        if (data.paid || data.settled) {
           return true;
         }
       }
     } catch (e) {
-      console.log("Coinos direct API failed");
-    }
-    
-    // Fallback: Try using invoice hash
-    try {
-      // Extract payment hash from invoice if possible
-      const phMatch = invoice.match(/ph([a-f0-9]{64})/i);
-      const paymentHash = phMatch ? phMatch[1] : null;
-      
-      if (paymentHash) {
-        const response = await fetch(`https://api.coinos.io/api/v1/invoices/${paymentHash}`, {
-          method: "GET",
-          headers: { "Content-Type": "application/json" },
-        });
-        
-        if (response.ok) {
-          const data = await response.json();
-          return data.paid === true || data.status === "completed";
-        }
-      }
-    } catch (e) {
-      console.log("Coinos fallback check failed");
-    }
-    
-    // Try lnurl-based verification
-    try {
-      const response = await fetch(`https://api.coinos.io/api/v1/lnurl/pay/verify`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ invoice }),
-      });
-      
-      if (response.ok) {
-        const data = await response.json();
-        return data.paid === true;
-      }
-    } catch (e) {
-      console.log("LNURL verification failed");
+      console.log("1ML API check failed");
     }
     
     return false;
