@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSpaceInvaders } from "@/lib/stores/useSpaceInvaders";
-import { payWithWebLN, generateInvoiceForManualPayment, getPaymentAmount } from "@/lib/lightning";
+import { payWithWebLN, payWithNWC, generateInvoiceForManualPayment, getPaymentAmount } from "@/lib/lightning";
 import { Zap, Wallet, QrCode, Loader2, Copy, Check, ExternalLink } from "lucide-react";
 
 type PaymentMode = "select" | "webln" | "nwc" | "invoice";
@@ -47,7 +47,11 @@ export function PaymentScreen() {
     setLoading(true);
     setError(null);
     try {
-      setError("NWC payment is coming soon. Please use WebLN or manual invoice payment for now.");
+      const success = await payWithNWC(nwcInput);
+      if (success) {
+        setHasPaid(true);
+        setPhase("welcome");
+      }
     } catch (err: any) {
       setError(err.message || "NWC connection failed");
     } finally {

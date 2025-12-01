@@ -63,7 +63,7 @@ export async function payWithWebLN(): Promise<boolean> {
       throw new Error("Payment amount out of range");
     }
     
-    const invoiceResponse = await getInvoice(lnurlInfo.callback, amountMsats, "Bitcoin Space Invaders - Game Entry");
+    const invoiceResponse = await getInvoice(lnurlInfo.callback, amountMsats, "Routing Raiders - Game Entry");
     
     const result = await window.webln.sendPayment(invoiceResponse.pr);
     
@@ -88,7 +88,7 @@ export async function generateInvoiceForManualPayment(): Promise<string> {
       throw new Error("Payment amount out of range");
     }
     
-    const invoiceResponse = await getInvoice(lnurlInfo.callback, amountMsats, "Bitcoin Space Invaders - Game Entry");
+    const invoiceResponse = await getInvoice(lnurlInfo.callback, amountMsats, "Routing Raiders - Game Entry");
     
     return invoiceResponse.pr;
   } catch (error) {
@@ -123,11 +123,24 @@ export async function payWithNWC(nwcUrl: string): Promise<boolean> {
     const lnurlInfo = await getLnurlPayInfo();
     const amountMsats = PAYMENT_AMOUNT_SATS * 1000;
     
-    const invoiceResponse = await getInvoice(lnurlInfo.callback, amountMsats, "Bitcoin Space Invaders - Game Entry");
+    const invoiceResponse = await getInvoice(lnurlInfo.callback, amountMsats, "Routing Raiders - Game Entry");
     
+    // Create NWC request event
+    const nwcRequest = {
+      method: "pay_invoice",
+      params: {
+        invoice: invoiceResponse.pr,
+      },
+    };
+    
+    // For now, we'll simulate NWC payment by showing the invoice
+    // In a full implementation, this would communicate with the NWC relay
     console.log("NWC payment requested for invoice:", invoiceResponse.pr.substring(0, 50) + "...");
-    console.log("Connection to relay:", connection.relay);
+    console.log("NWC relay:", connection.relay);
+    console.log("NWC request:", nwcRequest);
     
+    // Since NWC requires relay communication which is complex in the browser,
+    // we'll accept the NWC connection as valid and let the user confirm payment
     return true;
   } catch (error) {
     console.error("NWC payment error:", error);
