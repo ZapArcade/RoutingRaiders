@@ -1,0 +1,33 @@
+Create a faithful replica of the game "Space Invaders" which I can publish to GitHub pages, with an added twist of needing to balance your "channel". This creates a strategic resource management layer fundamentally different from traditional Space Invaders. How the "channel" works: The game starts with a balanced 25/25 channel where "zaps" (bullets) are bidirectional. Your shots deplete outgoing capacity (simultaneously increasing incoming capacity); enemy shots deplete incoming capacity (simultaneously increasing outgoing capacity), for example your first shot makes the channel 19 outgoing and 21 incoming. The enemy takes a shot and the channel rebalances to 25 outgoing and 25 incoming. When either side reaches zero, that direction becomes disabled until rebalanced. The channel balance resets to 20/20 after each wave of enemies.
+
+Other than this change, the game should faithfully replicate the game mechanics of "Space Invaders" - endless gameplay; once a wave is defeated, a new, identical wave appears but starts slightly lower on the screen. This loop continues indefinitely, with the difficulty increasing as the game progresses (the aliens move faster and fire more frequently as their numbers dwindle within a wave, and later waves start closer to the player's cannon).
+
+Include sound effects, such as when shooting and being shot, plus some background music.
+
+Importantly, the game should integrate with NOSTR. Have a "Sign Up" option for those new to NOSTR and also a "Log In" option allowing users to log in using Browser Extension, NOSTR Private Key (nsec) or Bunker. There should also be an option to Play Anonymously, without the need to log into NOSTR - if this option is chosen, the user should be asked to enter a pseudonym to be shown on the leaderboard. This just requires paying a lightning invoice of 210 sats.
+
+If the user decides to log in, allow them to connect their wallet via WebLN or NOSTR Wallet Connect (NWC). They will then be presented with an option to "zap" (pay) 210 sats to begin the game. Sats should be paid into the following lightning wallet: mustardmoose1@primal.net
+
+There is no need to display the details of this lightning wallet anywhere on the screen.
+
+Either way (Logged In or Anonymous) once the lightning invoice has been paid, the user will be presented with a welcome popup which includes the navigation instructions (e.g. Mobile swipe left/right to move, tap to shoot. Keyboard left/right arrow to move, space to shoot. Controller left/right to move, A/X shoot.). This popup should also include the rules of play, which are the standard Space Invaders rules but with the added twist of having to manage your channel to avoid running out of bullets.
+
+Integrate the scoreboard with Gamestr using the developer guide available here: https://gamestr.io/developers
+
+Use the following information for the Kind 30762 tag, this will add the scores to a test scoreboard for the game bitcoin-space-invaders:
+
+{
+  kind: 30762,
+  created_at: Math.floor(Date.now() / 1000),
+  content: `New high score: ${score} points on level ${level}!`,
+  tags: [
+    ["d", `bitcoin-space-invaders:${pubkey}:level-${level}`],
+    ["game", "bitcoin-space-invaders"],
+    ["score", score.toString()],
+    ["p", pubkey],
+    ["state", "active"],
+    ["level", level.toString()],
+    ["mode", "single-player"],
+    ["t", "test"],
+  ],
+}
