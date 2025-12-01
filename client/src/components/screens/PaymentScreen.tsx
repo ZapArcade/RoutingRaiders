@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useSpaceInvaders } from "@/lib/stores/useSpaceInvaders";
-import { payWithWebLN, payWithNWC, generateInvoiceForManualPayment, getPaymentAmount } from "@/lib/lightning";
+import { payWithWebLN, payWithNWC, generateInvoiceForManualPayment, getPaymentAmount, checkPaymentStatus } from "@/lib/lightning";
 import { Zap, Wallet, QrCode, Loader2, Copy, Check, ExternalLink } from "lucide-react";
 
 type PaymentMode = "select" | "webln" | "nwc" | "invoice";
@@ -12,6 +12,7 @@ export function PaymentScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [verifying, setVerifying] = useState(false);
 
   const { userName, isAnonymous, setHasPaid, setPhase } = useSpaceInvaders();
   const paymentAmount = getPaymentAmount();
@@ -64,6 +65,8 @@ export function PaymentScreen() {
     try {
       const inv = await generateInvoiceForManualPayment();
       setInvoice(inv);
+      // Start automatic payment verification immediately
+      setTimeout(() => setVerifying(true), 500);
     } catch (err: any) {
       setError(err.message || "Failed to generate invoice");
     } finally {
@@ -71,10 +74,54 @@ export function PaymentScreen() {
     }
   };
 
-  const handleManualVerification = () => {
-    setHasPaid(true);
-    setPhase("welcome");
-  };
+  // Auto-verify payment status
+  useEffect(() => {
+    if (!verifying || !invoice) return;
+    
+    let mounted = true;
+    let checkCount = 0;
+    const maxChecks = 300; // 5 minutes
+    
+    const pollPayment = async () => {
+      try {
+        checkCount++;
+        
+        // Check every 2 seconds
+        if (checkCount % 2 === 0) {
+          console.log(`Checking payment (${Math.floor(checkCount / 2)}/150)...`);
+          const isPaid = await checkPaymentStatus(invoice);
+          
+          if (mounted && isPaid) {
+            console.log("Payment confirmed!");
+            setVerifying(false);
+            setHasPaid(true);
+            setPhase("welcome");
+            return;
+          }
+        }
+        
+        if (checkCount >= maxChecks) {
+          if (mounted) {
+            setVerifying(false);
+          }
+          return;
+        }
+        
+        setTimeout(pollPayment, 1000);
+      } catch (err) {
+        console.error("Poll error:", err);
+        if (mounted && checkCount < maxChecks) {
+          setTimeout(pollPayment, 1000);
+        }
+      }
+    };
+    
+    pollPayment();
+    
+    return () => {
+      mounted = false;
+    };
+  }, [verifying, invoice, setHasPaid, setPhase]);
 
   const handleCopyInvoice = () => {
     if (invoice) {
@@ -279,19 +326,29 @@ export function PaymentScreen() {
                   </a>
                 </div>
                 
-                <button
-                  onClick={handleManualVerification}
-                  className="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-2 px-4 rounded-lg transition-colors"
-                >
-                  I've Paid - Continue
-                </button>
-                
-                <button
-                  onClick={handleSkipPayment}
-                  className="w-full bg-gray-700 hover:bg-gray-600 text-gray-400 py-2 px-4 rounded-lg transition-colors text-sm"
-                >
-                  Skip Payment (Demo)
-                </button>
+                {verifying ? (
+                  <div className="text-center text-green-400 text-sm bg-green-900/20 border border-green-500 rounded-lg p-4 space-y-2">
+                    <Loader2 className="animate-spin inline mr-2" size={18} />
+                    <p className="font-bold">Waiting for payment confirmation...</p>
+                    <p className="text-xs text-gray-400">Do not close this window</p>
+                  </div>
+                ) : (
+                  <>
+                    <button
+                      onClick={() => setVerifying(true)}
+                      className="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-2 px-4 rounded-lg transition-colors"
+                    >
+                      Check Payment Status
+                    </button>
+                    
+                    <button
+                      onClick={handleSkipPayment}
+                      className="w-full bg-gray-700 hover:bg-gray-600 text-gray-400 py-2 px-4 rounded-lg transition-colors text-sm"
+                    >
+                      Skip Payment (Demo)
+                    </button>
+                  </>
+                )}
               </>
             )}
             

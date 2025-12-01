@@ -1,4 +1,4 @@
-const LIGHTNING_ADDRESS = "firstmonkey15@primal.net";
+const LIGHTNING_ADDRESS = "RoutingRaiders@coinos.io";
 const PAYMENT_AMOUNT_SATS = 210;
 
 interface LnurlPayResponse {
@@ -195,6 +195,77 @@ export async function payWithNWC(nwcUrl: string): Promise<boolean> {
 
 export function getPaymentAmount(): number {
   return PAYMENT_AMOUNT_SATS;
+}
+
+// Check payment status using Coinos API
+export async function checkPaymentStatus(invoice: string): Promise<boolean> {
+  try {
+    // For Coinos invoices, we can check the payment status using the invoice endpoint
+    // Coinos stores the invoice and we can query its status via API
+    
+    // Try to check via Coinos API directly
+    try {
+      const response = await fetch(`https://api.coinos.io/api/v1/invoice`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ invoice }),
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        console.log("Coinos payment check:", data);
+        
+        // Check if paid
+        if (data.paid === true || data.status === "completed" || data.status === "paid") {
+          return true;
+        }
+      }
+    } catch (e) {
+      console.log("Coinos direct API failed");
+    }
+    
+    // Fallback: Try using invoice hash
+    try {
+      // Extract payment hash from invoice if possible
+      const phMatch = invoice.match(/ph([a-f0-9]{64})/i);
+      const paymentHash = phMatch ? phMatch[1] : null;
+      
+      if (paymentHash) {
+        const response = await fetch(`https://api.coinos.io/api/v1/invoices/${paymentHash}`, {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          return data.paid === true || data.status === "completed";
+        }
+      }
+    } catch (e) {
+      console.log("Coinos fallback check failed");
+    }
+    
+    // Try lnurl-based verification
+    try {
+      const response = await fetch(`https://api.coinos.io/api/v1/lnurl/pay/verify`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ invoice }),
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        return data.paid === true;
+      }
+    } catch (e) {
+      console.log("LNURL verification failed");
+    }
+    
+    return false;
+  } catch (error) {
+    console.error("Error checking payment status:", error);
+    return false;
+  }
 }
 
 // Parse invoice and extract payment details
