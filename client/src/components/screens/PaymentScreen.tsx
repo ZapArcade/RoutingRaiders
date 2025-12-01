@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSpaceInvaders } from "@/lib/stores/useSpaceInvaders";
-import { payWithWebLN, payWithNWC, generateInvoiceForManualPayment, getPaymentAmount } from "@/lib/lightning";
+import { payWithWebLN, payWithNWC, generateInvoiceForManualPayment, getPaymentAmount, checkPaymentStatus } from "@/lib/lightning";
 import { Zap, Wallet, QrCode, Loader2, Copy, Check, ExternalLink } from "lucide-react";
 
 type PaymentMode = "select" | "webln" | "nwc" | "invoice";
@@ -86,10 +86,55 @@ export function PaymentScreen() {
     setPhase("welcome");
   };
 
-  const handleManualVerification = () => {
-    setHasPaid(true);
-    setPhase("welcome");
-  };
+  useEffect(() => {
+    if (!checkingPayment || !invoice) return;
+    
+    let mounted = true;
+    let checkCount = 0;
+    const maxChecks = 300; // 5 minutes at 1 second intervals
+    
+    const verifyPayment = async () => {
+      try {
+        checkCount++;
+        
+        // Check every 2 seconds instead of 1 to reduce API calls
+        if (checkCount % 2 === 0) {
+          console.log(`Verifying payment (${Math.floor(checkCount / 2)}/150)...`);
+          const isPaid = await checkPaymentStatus(invoice);
+          
+          if (mounted && isPaid) {
+            console.log("Payment verified!");
+            setHasPaid(true);
+            setPhase("welcome");
+            return;
+          }
+        }
+        
+        // Timeout after 5 minutes
+        if (checkCount >= maxChecks) {
+          if (mounted) {
+            setCheckingPayment(false);
+            setError("Payment verification timeout - please try again");
+          }
+          return;
+        }
+        
+        // Continue checking
+        setTimeout(verifyPayment, 1000);
+      } catch (err) {
+        console.error("Error verifying payment:", err);
+        if (checkCount < maxChecks && mounted) {
+          setTimeout(verifyPayment, 1000);
+        }
+      }
+    };
+    
+    verifyPayment();
+    
+    return () => {
+      mounted = false;
+    };
+  }, [checkingPayment, invoice, setHasPaid, setPhase]);
 
   return (
     <div className="min-h-screen bg-black flex items-center justify-center p-4">
@@ -280,19 +325,32 @@ export function PaymentScreen() {
                   </a>
                 </div>
                 
-                <button
-                  onClick={handleManualVerification}
-                  className="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-2 px-4 rounded-lg transition-colors"
-                >
-                  I've Paid - Continue
-                </button>
-                
-                <button
-                  onClick={handleSkipPayment}
-                  className="w-full bg-gray-700 hover:bg-gray-600 text-gray-400 py-2 px-4 rounded-lg transition-colors text-sm"
-                >
-                  Skip Payment (Demo)
-                </button>
+                {checkingPayment ? (
+                  <div className="text-center text-green-400 text-sm bg-green-900/20 border border-green-500 rounded-lg p-4 space-y-2">
+                    <Loader2 className="animate-spin inline mr-2" size={18} />
+                    <p className="font-bold">Waiting for payment confirmation...</p>
+                    <p className="text-xs text-gray-400">Do not close this window</p>
+                  </div>
+                ) : (
+                  <>
+                    <button
+                      onClick={() => {
+                        setCheckingPayment(true);
+                        setError(null);
+                      }}
+                      className="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-2 px-4 rounded-lg transition-colors"
+                    >
+                      Check Payment Status
+                    </button>
+                    
+                    <button
+                      onClick={handleSkipPayment}
+                      className="w-full bg-gray-700 hover:bg-gray-600 text-gray-400 py-2 px-4 rounded-lg transition-colors text-sm"
+                    >
+                      Skip Payment (Demo)
+                    </button>
+                  </>
+                )}
               </>
             )}
             

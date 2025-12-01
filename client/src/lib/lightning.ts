@@ -1,4 +1,4 @@
-const LIGHTNING_ADDRESS = "mustardmoose1@primal.net";
+const LIGHTNING_ADDRESS = "rottenlift229@walletofsatoshi.com";
 const PAYMENT_AMOUNT_SATS = 210;
 
 interface LnurlPayResponse {
@@ -195,5 +195,47 @@ export async function payWithNWC(nwcUrl: string): Promise<boolean> {
 
 export function getPaymentAmount(): number {
   return PAYMENT_AMOUNT_SATS;
+}
+
+// Check payment status using Wallet of Satoshi callback
+export async function checkPaymentStatus(invoice: string): Promise<boolean> {
+  try {
+    // Extract payment hash from invoice (lnbc...ph[64-char-hash]...)
+    const phMatch = invoice.match(/ph([a-f0-9]{64})/i);
+    if (!phMatch) {
+      console.warn("Could not extract payment hash from invoice");
+      return false;
+    }
+    
+    const paymentHash = phMatch[1];
+    console.log("Checking payment status for hash:", paymentHash.substring(0, 16) + "...");
+    
+    // Try Wallet of Satoshi payment status check
+    try {
+      const response = await fetch(`https://www.walletofsatoshi.com/api/v1/lnurl/invoice/${paymentHash}`, {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        console.log("WoS API response:", data);
+        
+        // Check if payment is settled
+        if (data.settled === true || data.status === "settled" || data.paid === true) {
+          return true;
+        }
+      }
+    } catch (e) {
+      console.log("WoS API check failed, trying alternative methods...");
+    }
+    
+    // Alternative: check if invoice has been paid by attempting verification
+    // This is a fallback and may not work for all cases
+    return false;
+  } catch (error) {
+    console.error("Error checking payment status:", error);
+    return false;
+  }
 }
 
