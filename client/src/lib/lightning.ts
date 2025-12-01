@@ -270,33 +270,5 @@ export async function checkPaymentStatus(invoice: string): Promise<boolean> {
   }
 }
 
-// Parse invoice and extract payment details
-function parseInvoice(invoice: string): { paymentHash?: string; expiresAt?: number; amount?: number } {
-  try {
-    // Decode the invoice using bech32
-    const { bech32 } = require("bech32");
-    const decoded = bech32.decode(invoice);
-    
-    let paymentHash: string | undefined;
-    let expiresAt: number | undefined;
-    let amount: number | undefined;
-    
-    // Extract from hrp (human readable part)
-    const matches = invoice.match(/lnbc(\d+)?/);
-    if (matches && matches[1]) {
-      amount = parseInt(matches[1]);
-    }
-    
-    // Extract payment hash from data part
-    const phMatch = invoice.match(/ph([a-f0-9]{64})/i);
-    if (phMatch) {
-      paymentHash = phMatch[1];
-    }
-    
-    return { paymentHash, expiresAt, amount };
-  } catch (e) {
-    return {};
-  }
-}
 
 
