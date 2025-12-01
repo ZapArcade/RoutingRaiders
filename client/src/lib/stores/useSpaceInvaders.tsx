@@ -80,7 +80,7 @@ interface SpaceInvadersState {
   resetGame: () => void;
 }
 
-const GAME_WIDTH = 800;
+const GAME_WIDTH = 1200;
 const ALIEN_ROWS = 5;
 const ALIEN_COLS = 11;
 const ALIEN_SPACING_X = 50;

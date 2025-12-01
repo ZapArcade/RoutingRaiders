@@ -2,8 +2,8 @@ import { useEffect, useRef, useCallback } from "react";
 import { useSpaceInvaders } from "@/lib/stores/useSpaceInvaders";
 import { useAudioManager } from "@/lib/stores/useAudioManager";
 
-const GAME_WIDTH = 800;
-const GAME_HEIGHT = 600;
+const GAME_WIDTH = 1200;
+const GAME_HEIGHT = 900;
 const PLAYER_WIDTH = 50;
 const PLAYER_HEIGHT = 30;
 const BULLET_WIDTH = 4;
