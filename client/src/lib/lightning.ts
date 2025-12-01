@@ -118,7 +118,7 @@ export function parseNWCUrl(nwcUrl: string): NWCConnection {
 
 export async function payWithNWC(nwcUrl: string): Promise<boolean> {
   try {
-    const { getSecretKey, finalizeEvent, parseEvent } = await import("nostr-tools");
+    const { nip19, finalizeEvent, getPublicKey } = await import("nostr-tools");
     
     const connection = parseNWCUrl(nwcUrl);
     
@@ -127,8 +127,18 @@ export async function payWithNWC(nwcUrl: string): Promise<boolean> {
     
     const invoiceResponse = await getInvoice(lnurlInfo.callback, amountMsats, "Routing Raiders - Game Entry");
     
-    // Decode secret to get keypair
-    const secretKey = getSecretKey(connection.secret);
+    // Decode secret - try both hex and nsec formats
+    let secretKey: Uint8Array;
+    if (connection.secret.startsWith("nsec")) {
+      const decoded = nip19.decode(connection.secret);
+      if (decoded.type !== "nsec") {
+        throw new Error("Invalid nsec format");
+      }
+      secretKey = decoded.data as Uint8Array;
+    } else {
+      // Assume it's hex
+      secretKey = new Uint8Array(connection.secret.match(/.{1,2}/g)!.map(byte => parseInt(byte, 16)));
+    }
     
     // Create NWC request event
     const requestEvent = {
