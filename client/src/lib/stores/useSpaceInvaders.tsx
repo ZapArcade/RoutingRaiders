@@ -238,7 +238,7 @@ export const useSpaceInvaders = create<SpaceInvadersState>()(
         });
       } else {
         set({
-          player: { ...player, lives: newLives, x: GAME_WIDTH / 2 },
+          player: { ...player, lives: newLives },
           bullets: [],
         });
       }

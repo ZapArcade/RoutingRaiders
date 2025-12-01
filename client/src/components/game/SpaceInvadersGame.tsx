@@ -22,6 +22,7 @@ export function SpaceInvadersGame() {
   const lastGamepadShot = useRef<number>(0);
   const touchStartX = useRef<number | null>(null);
   const animationTime = useRef<number>(0);
+  const explosions = useRef<Array<{ x: number; y: number; startTime: number }>>([]);
   
   const { playShoot, playExplosion, playPlayerHit, playLevelUp } = useAudioManager();
 
@@ -186,6 +187,7 @@ export function SpaceInvadersGame() {
     
     const gameLoop = () => {
       const state = useSpaceInvaders.getState();
+      const now = Date.now();
       
       if (state.phase !== "playing") {
         ctx.fillStyle = "#000000";
@@ -262,6 +264,12 @@ export function SpaceInvadersGame() {
       
       if (playerHit) {
         playPlayerHit();
+        playExplosion();
+        explosions.current.push({
+          x: state.player.x,
+          y: GAME_HEIGHT - 70,
+          startTime: now,
+        });
         state.loseLife();
         gameLoopRef.current = requestAnimationFrame(gameLoop);
         return;
@@ -324,7 +332,6 @@ export function SpaceInvadersGame() {
         state.setAliens(movedAliens);
       }
       
-      const now = Date.now();
       const shootInterval = Math.max(300, 1500 - (55 - livingAliens.length) * 30 - state.level * 100);
       
       if (now - state.lastAlienShot > shootInterval && state.channel.incoming >= 1) {
@@ -362,6 +369,36 @@ export function SpaceInvadersGame() {
         ctx.fillStyle = `rgba(255, 255, 255, ${0.3 + (i % 3) * 0.2})`;
         ctx.fillRect(starX, starY, 2, 2);
       }
+      
+      // Draw explosions
+      explosions.current = explosions.current.filter(exp => {
+        const age = now - exp.startTime;
+        if (age > 400) return false;
+        
+        const progress = age / 400;
+        const size = 60 * (1 - progress);
+        const alpha = 1 - progress;
+        
+        // Outer ring (orange)
+        ctx.fillStyle = `rgba(255, 165, 0, ${alpha * 0.8})`;
+        ctx.beginPath();
+        ctx.arc(exp.x, exp.y, size, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Inner ring (yellow)
+        ctx.fillStyle = `rgba(255, 255, 0, ${alpha * 0.6})`;
+        ctx.beginPath();
+        ctx.arc(exp.x, exp.y, size * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Center (white)
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.4})`;
+        ctx.beginPath();
+        ctx.arc(exp.x, exp.y, size * 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        
+        return true;
+      });
       
       const currentPlayer = useSpaceInvaders.getState().player;
       ctx.fillStyle = "#00FF00";
