@@ -24,7 +24,8 @@ export interface Player {
 }
 
 export interface Channel {
-  capacity: number;
+  outgoing: number;
+  incoming: number;
 }
 
 interface SpaceInvadersState {
@@ -118,7 +119,7 @@ export const useSpaceInvaders = create<SpaceInvadersState>()(
     alienDropAmount: 20,
     lastAlienShot: 0,
     
-    channel: { capacity: 100 },
+    channel: { outgoing: 50, incoming: 50 },
     
     userPubkey: null,
     userName: null,
@@ -161,10 +162,11 @@ export const useSpaceInvaders = create<SpaceInvadersState>()(
     
     playerShoot: () => {
       const { channel } = get();
-      if (channel.capacity >= 1) {
+      if (channel.outgoing >= 1) {
         set({
           channel: {
-            capacity: channel.capacity - 1,
+            outgoing: channel.outgoing - 1,
+            incoming: channel.incoming + 1,
           },
         });
         return true;
@@ -174,16 +176,17 @@ export const useSpaceInvaders = create<SpaceInvadersState>()(
     
     enemyShoot: () => {
       const { channel } = get();
-      if (channel.capacity < 100) {
+      if (channel.incoming >= 1) {
         set({
           channel: {
-            capacity: Math.min(100, channel.capacity + 1),
+            incoming: channel.incoming - 1,
+            outgoing: channel.outgoing + 1,
           },
         });
       }
     },
     
-    resetChannelForWave: () => set({ channel: { capacity: 100 } }),
+    resetChannelForWave: () => set({ channel: { outgoing: 50, incoming: 50 } }),
     
     setUserPubkey: (pubkey) => set({ userPubkey: pubkey }),
     setUserName: (name) => set({ userName: name }),
@@ -201,7 +204,7 @@ export const useSpaceInvaders = create<SpaceInvadersState>()(
         alienDirection: 1,
         alienSpeed: 1,
         lastAlienShot: 0,
-        channel: { capacity: 100 },
+        channel: { outgoing: 50, incoming: 50 },
       });
     },
     
@@ -217,7 +220,7 @@ export const useSpaceInvaders = create<SpaceInvadersState>()(
         alienDirection: 1,
         alienSpeed: 1 + (newLevel - 1) * 0.1,
         lastAlienShot: 0,
-        channel: { capacity: 100 },
+        channel: { outgoing: 50, incoming: 50 },
       });
     },
     
@@ -252,7 +255,7 @@ export const useSpaceInvaders = create<SpaceInvadersState>()(
         alienDirection: 1,
         alienSpeed: 1,
         lastAlienShot: 0,
-        channel: { capacity: 100 },
+        channel: { outgoing: 50, incoming: 50 },
       });
     },
   }))

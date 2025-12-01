@@ -6,7 +6,8 @@ export function GameUI() {
   const { score, highScore, level, player, channel, phase, setPhase } = useSpaceInvaders();
   const { isMuted, toggleMute } = useAudioManager();
 
-  const capacityPercent = channel.capacity;
+  const outgoingPercent = (channel.outgoing / 100) * 100;
+  const incomingPercent = (channel.incoming / 100) * 100;
 
   return (
     <div className="absolute inset-0 pointer-events-none">
@@ -51,22 +52,24 @@ export function GameUI() {
           <div className="flex gap-3 items-center">
             <div className="text-2xl text-orange-500">⚡</div>
             <div className="flex-1">
-              <div className="flex justify-between text-xs text-cyan-400 mb-1">
-                <span>CAPACITY</span>
-                <span>{channel.capacity}/100</span>
+              <div className="flex justify-between text-xs mb-1">
+                <span className="text-yellow-400">OUTGOING {channel.outgoing}</span>
+                <span className="text-orange-400">INCOMING {channel.incoming}</span>
               </div>
-              <div className="h-4 bg-gray-800 rounded-full overflow-hidden">
+              <div className="h-4 bg-gray-800 rounded-full overflow-hidden flex">
                 <div
-                  className={`h-full transition-all duration-200 ${
-                    channel.capacity < 20 ? "bg-red-500" : channel.capacity < 50 ? "bg-yellow-500" : "bg-cyan-500"
-                  }`}
-                  style={{ width: `${capacityPercent}%` }}
+                  className="bg-yellow-500 transition-all duration-200"
+                  style={{ width: `${outgoingPercent}%` }}
+                />
+                <div
+                  className="bg-orange-500 transition-all duration-200"
+                  style={{ width: `${incomingPercent}%` }}
                 />
               </div>
             </div>
           </div>
           <div className="text-center text-xs text-gray-400 mt-2">
-            Each shot drains 1 unit | Channel resets to 100 each wave
+            Each shot uses 1 unit | Channel resets to 50/50 each wave
           </div>
         </div>
       </div>
