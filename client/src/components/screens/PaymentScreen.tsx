@@ -255,10 +255,16 @@ export function PaymentScreen() {
             
             {invoice && (
               <>
-                <div className="bg-gray-800 border border-gray-600 rounded-lg p-4">
-                  <p className="text-gray-400 text-xs mb-2">Pay this invoice with any Lightning wallet:</p>
-                  <div className="break-all text-purple-400 font-mono text-xs">
-                    {invoice}
+                <div className="bg-gray-800 border border-gray-600 rounded-lg p-4 flex flex-col items-center">
+                  <p className="text-gray-400 text-xs mb-3">Scan with any Lightning wallet:</p>
+                  <img 
+                    src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(`lightning:${invoice}`)}`}
+                    alt="Lightning Invoice QR Code"
+                    className="border-2 border-purple-500 rounded-lg"
+                  />
+                  <p className="text-gray-400 text-xs mt-3">Or copy the invoice:</p>
+                  <div className="break-all text-purple-400 font-mono text-xs text-center max-w-xs">
+                    {invoice.substring(0, 50)}...
                   </div>
                 </div>
                 
