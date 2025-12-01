@@ -6,8 +6,7 @@ export function GameUI() {
   const { score, highScore, level, player, channel, phase, setPhase } = useSpaceInvaders();
   const { isMuted, toggleMute } = useAudioManager();
 
-  const outgoingPercent = (channel.outgoing / 50) * 100;
-  const incomingPercent = (channel.incoming / 50) * 100;
+  const capacityPercent = channel.capacity;
 
   return (
     <div className="absolute inset-0 pointer-events-none">
@@ -49,41 +48,25 @@ export function GameUI() {
       <div className="absolute bottom-4 left-4 right-4">
         <div className="bg-black/80 border border-orange-500 rounded-lg p-3">
           <div className="text-center text-orange-400 font-mono text-sm mb-2">LIGHTNING CHANNEL</div>
-          <div className="flex gap-4 items-center">
+          <div className="flex gap-3 items-center">
+            <div className="text-2xl text-orange-500">⚡</div>
             <div className="flex-1">
               <div className="flex justify-between text-xs text-cyan-400 mb-1">
-                <span>OUTGOING (Your Zaps)</span>
-                <span>{channel.outgoing}/50</span>
+                <span>CAPACITY</span>
+                <span>{channel.capacity}/100</span>
               </div>
-              <div className="h-3 bg-gray-800 rounded-full overflow-hidden">
+              <div className="h-4 bg-gray-800 rounded-full overflow-hidden">
                 <div
                   className={`h-full transition-all duration-200 ${
-                    channel.outgoing < 10 ? "bg-red-500" : channel.outgoing < 20 ? "bg-yellow-500" : "bg-cyan-500"
+                    channel.capacity < 20 ? "bg-red-500" : channel.capacity < 50 ? "bg-yellow-500" : "bg-cyan-500"
                   }`}
-                  style={{ width: `${outgoingPercent}%` }}
-                />
-              </div>
-            </div>
-            
-            <div className="text-2xl text-orange-500">⚡</div>
-            
-            <div className="flex-1">
-              <div className="flex justify-between text-xs text-orange-400 mb-1">
-                <span>INCOMING (Enemy Zaps)</span>
-                <span>{channel.incoming}/50</span>
-              </div>
-              <div className="h-3 bg-gray-800 rounded-full overflow-hidden">
-                <div
-                  className={`h-full transition-all duration-200 ${
-                    channel.incoming < 10 ? "bg-red-500" : channel.incoming < 20 ? "bg-yellow-500" : "bg-orange-500"
-                  }`}
-                  style={{ width: `${incomingPercent}%` }}
+                  style={{ width: `${capacityPercent}%` }}
                 />
               </div>
             </div>
           </div>
           <div className="text-center text-xs text-gray-400 mt-2">
-            Each shot uses 1 zap | Channel resets to 50/50 each wave
+            Each shot drains 1 unit | Channel resets to 100 each wave
           </div>
         </div>
       </div>
