@@ -218,7 +218,7 @@ export const useSpaceInvaders = create<SpaceInvadersState>()(
         aliens: createAlienGrid(waveOffset),
         bullets: [],
         alienDirection: 1,
-        alienSpeed: 1 + (newLevel - 1) * 0.2,
+        alienSpeed: 1 + (newLevel - 1) * 0.4,
         lastAlienShot: 0,
         channel: { outgoing: 20, incoming: 20 },
       });
