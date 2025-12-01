@@ -69,7 +69,7 @@ export function GameUI() {
             </div>
           </div>
           <div className="text-center text-xs text-gray-400 mt-2">
-            Each shot uses 1 unit | Channel resets to 50/50 each wave
+            Each shot uses 1 unit | Channel resets to 20/20 each wave
           </div>
         </div>
       </div>

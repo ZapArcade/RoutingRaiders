@@ -119,7 +119,7 @@ export const useSpaceInvaders = create<SpaceInvadersState>()(
     alienDropAmount: 20,
     lastAlienShot: 0,
     
-    channel: { outgoing: 50, incoming: 50 },
+    channel: { outgoing: 20, incoming: 20 },
     
     userPubkey: null,
     userName: null,
@@ -186,7 +186,7 @@ export const useSpaceInvaders = create<SpaceInvadersState>()(
       }
     },
     
-    resetChannelForWave: () => set({ channel: { outgoing: 50, incoming: 50 } }),
+    resetChannelForWave: () => set({ channel: { outgoing: 20, incoming: 20 } }),
     
     setUserPubkey: (pubkey) => set({ userPubkey: pubkey }),
     setUserName: (name) => set({ userName: name }),
@@ -204,7 +204,7 @@ export const useSpaceInvaders = create<SpaceInvadersState>()(
         alienDirection: 1,
         alienSpeed: 1,
         lastAlienShot: 0,
-        channel: { outgoing: 50, incoming: 50 },
+        channel: { outgoing: 20, incoming: 20 },
       });
     },
     
@@ -218,9 +218,9 @@ export const useSpaceInvaders = create<SpaceInvadersState>()(
         aliens: createAlienGrid(waveOffset),
         bullets: [],
         alienDirection: 1,
-        alienSpeed: 1 + (newLevel - 1) * 0.1,
+        alienSpeed: 1 + (newLevel - 1) * 0.2,
         lastAlienShot: 0,
-        channel: { outgoing: 50, incoming: 50 },
+        channel: { outgoing: 20, incoming: 20 },
       });
     },
     
@@ -255,7 +255,7 @@ export const useSpaceInvaders = create<SpaceInvadersState>()(
         alienDirection: 1,
         alienSpeed: 1,
         lastAlienShot: 0,
-        channel: { outgoing: 50, incoming: 50 },
+        channel: { outgoing: 20, incoming: 20 },
       });
     },
   }))
