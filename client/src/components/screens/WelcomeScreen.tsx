@@ -17,7 +17,7 @@ export function WelcomeScreen() {
       <div className="w-full max-w-2xl">
         <div className="text-center mb-6">
           <h1 className="text-4xl font-bold text-green-400 mb-2 font-mono">
-            ⚡ BITCOIN SPACE INVADERS ⚡
+            ⚡ ROUTING RAIDERS ⚡
           </h1>
           <p className="text-gray-400">
             Welcome, <span className="text-yellow-400 font-bold">{userName}</span>!
@@ -81,7 +81,7 @@ export function WelcomeScreen() {
               <div>
                 <h3 className="text-cyan-400 font-bold">Your Shots (Outgoing)</h3>
                 <p className="text-gray-300 text-sm">
-                  Each shot costs 6 sats from your outgoing capacity.
+                  Each shot costs 1 zap from your outgoing capacity.
                   When outgoing reaches 0, you can't shoot until enemies fire back!
                 </p>
               </div>
@@ -107,7 +107,7 @@ export function WelcomeScreen() {
               <div>
                 <h3 className="text-green-400 font-bold">Wave Reset</h3>
                 <p className="text-gray-300 text-sm">
-                  Channel resets to 25/25 after each wave. Complete waves quickly to maintain balance!
+                  Channel resets to 20/20 after each wave. Complete waves quickly to maintain balance!
                 </p>
               </div>
             </div>
