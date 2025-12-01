@@ -38,8 +38,8 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center">
-      <div className="relative">
+    <div className="w-screen h-screen bg-black flex items-center justify-center overflow-hidden">
+      <div className="relative w-full h-full flex items-center justify-center">
         <SpaceInvadersGame />
         <GameUI />
       </div>

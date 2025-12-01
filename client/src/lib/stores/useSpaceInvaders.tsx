@@ -119,7 +119,7 @@ export const useSpaceInvaders = create<SpaceInvadersState>()(
     alienDropAmount: 20,
     lastAlienShot: 0,
     
-    channel: { outgoing: 25, incoming: 25 },
+    channel: { outgoing: 50, incoming: 50 },
     
     userPubkey: null,
     userName: null,
@@ -162,11 +162,11 @@ export const useSpaceInvaders = create<SpaceInvadersState>()(
     
     playerShoot: () => {
       const { channel } = get();
-      if (channel.outgoing >= 6) {
+      if (channel.outgoing >= 1) {
         set({
           channel: {
-            outgoing: channel.outgoing - 6,
-            incoming: channel.incoming + 6,
+            outgoing: channel.outgoing - 1,
+            incoming: channel.incoming + 1,
           },
         });
         return true;
@@ -176,11 +176,11 @@ export const useSpaceInvaders = create<SpaceInvadersState>()(
     
     enemyShoot: () => {
       const { channel } = get();
-      if (channel.incoming >= 6) {
+      if (channel.incoming >= 1) {
         set({
           channel: {
-            incoming: channel.incoming - 6,
-            outgoing: channel.outgoing + 6,
+            incoming: channel.incoming - 1,
+            outgoing: channel.outgoing + 1,
           },
         });
       }
@@ -204,7 +204,7 @@ export const useSpaceInvaders = create<SpaceInvadersState>()(
         alienDirection: 1,
         alienSpeed: 1,
         lastAlienShot: 0,
-        channel: { outgoing: 25, incoming: 25 },
+        channel: { outgoing: 50, incoming: 50 },
       });
     },
     
@@ -220,7 +220,7 @@ export const useSpaceInvaders = create<SpaceInvadersState>()(
         alienDirection: 1,
         alienSpeed: 1 + (newLevel - 1) * 0.1,
         lastAlienShot: 0,
-        channel: { outgoing: 25, incoming: 25 },
+        channel: { outgoing: 50, incoming: 50 },
       });
     },
     
@@ -255,7 +255,7 @@ export const useSpaceInvaders = create<SpaceInvadersState>()(
         alienDirection: 1,
         alienSpeed: 1,
         lastAlienShot: 0,
-        channel: { outgoing: 25, incoming: 25 },
+        channel: { outgoing: 50, incoming: 50 },
       });
     },
   }))

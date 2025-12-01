@@ -329,7 +329,7 @@ export function SpaceInvadersGame() {
       const now = Date.now();
       const shootInterval = Math.max(500, 2000 - (55 - livingAliens.length) * 20 - state.level * 50);
       
-      if (now - state.lastAlienShot > shootInterval && state.channel.incoming >= 6) {
+      if (now - state.lastAlienShot > shootInterval && state.channel.incoming >= 1) {
         const columns = new Map<number, typeof livingAliens[0]>();
         
         for (const alien of livingAliens) {

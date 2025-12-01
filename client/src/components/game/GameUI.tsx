@@ -83,7 +83,7 @@ export function GameUI() {
             </div>
           </div>
           <div className="text-center text-xs text-gray-400 mt-2">
-            Your shots use 6 outgoing | Enemy shots use 6 incoming | Channel resets each wave
+            Each shot uses 1 zap | Channel resets to 50/50 each wave
           </div>
         </div>
       </div>
