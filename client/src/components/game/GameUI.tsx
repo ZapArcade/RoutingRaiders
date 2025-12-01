@@ -6,8 +6,8 @@ export function GameUI() {
   const { score, highScore, level, player, channel, phase, setPhase } = useSpaceInvaders();
   const { isMuted, toggleMute } = useAudioManager();
 
-  const outgoingPercent = (channel.outgoing / 100) * 100;
-  const incomingPercent = (channel.incoming / 100) * 100;
+  const outgoingPercent = (channel.outgoing / 40) * 100;
+  const incomingPercent = (channel.incoming / 40) * 100;
 
   return (
     <div className="absolute inset-0 pointer-events-none">
